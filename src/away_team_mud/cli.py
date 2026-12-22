@@ -5,6 +5,11 @@ from __future__ import annotations
 import argparse
 import sys
 
+try:
+    import readline  # noqa: F401 - enables interactive command history on Unix
+except ImportError:
+    pass
+
 from .game import Game, colour_enabled, run_demo, selftest, __version__
 
 
@@ -12,8 +17,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="away-team-mud",
         description="Away Team MUD: an original generic sci-fi text "
-                    "adventure. Commands: look, go n/s/e/w, scan, hail, "
-                    "away, attack, inventory, crew, status, help, quit.")
+                    "adventure. Explore a 14-room starship & planet, talk to "
+                    "your crew, solve puzzles, and recover the beacon core.")
     parser.add_argument("--seed", type=int, default=42,
                         help="random seed for reproducible sessions "
                              "(default: 42)")

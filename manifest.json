@@ -1,12 +1,24 @@
 {
+  "schemaVersion": 1,
   "id": "io.github.sumoward.away-team-mud",
   "name": "Away Team MUD",
-  "description": "An original generic sci-fi text adventure: command a starship, beam down with your away team, and investigate a mysterious beacon.",
-  "version": "0.1.0",
+  "description": "An original generic sci-fi text adventure: explore a 14-room starship and planet, talk to your crew, repair relays, power an ancient vault, and recover the beacon core.",
+  "version": "0.2.0",
   "author": "Brian Ward",
   "category": "Games",
   "homepage": "https://github.com/sumoward/omarchy-away-team-mud",
   "license": "MIT",
   "entry": "scripts/launch.sh",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Away Team MUD",
+    "description": "Launch the Away Team sci-fi text adventure.",
+    "category": "Games",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  },
   "keywords": ["game", "mud", "text-adventure", "sci-fi", "terminal"]
 }

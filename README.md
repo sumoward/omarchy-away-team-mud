@@ -73,25 +73,31 @@ Planet Surface
 Red dust, low scrub, and a sky the colour of weak tea. ...
 ```
 
-Explore the bridge, sickbay, engineering, and the transporter room, then
-beam down to the planet surface, the rocky ridge, and the ruined outpost.
+Explore a 14-room starship and planet — Bridge, Science Lab, Crew Mess,
+Sickbay, Engineering, Transporter Room, Planet Surface, Rocky Ridge, Canyon
+Relay Dish, Dry Riverbed, Tidal Cave, Ruined Outpost, and the Sunken Vault —
+talk to your crew, repair the relay, collect mineral samples, awaken the
+ancient archive, resolve the wildlife encounter by wits or rations, and bring
+the beacon core home.
 
 ### Commands
 
 | Command | What it does |
 | --- | --- |
 | `look` (`l`) | Describe where you are |
-| `go n/s/e/w` (or just `n`, `south`, …) | Move |
-| `scan` | Scan the area with your hand scanner |
-| `hail` | Open a comm channel |
-| `away` | Beam to the planet surface / beam back (transporter room) |
-| `attack` | Discourage a hostile creature |
-| `take <item>` | Pick up an item |
-| `inventory` (`i`) | What you are carrying |
-| `crew` | Away team roster |
-| `status` | Health, location, mission progress |
-| `help` (`?`) | Command list |
-| `quit` (`q`) | End the session |
+| `go n/s/e/w/u/d` (or `n`, `down`, …) | Move |
+| `examine <thing>` (`x`) | Inspect items, crew, creatures, or equipment |
+| `take <item>` / `drop <item>` | Pick up or set down an item |
+| `use <item>` | Use medkit, spanner, sample case, ration pack, tea, or power cell |
+| `talk [person]` | Speak with crew members (Dr. Okafor heals you in Sickbay!) |
+| `scan` / `hail` | Scan the area or open a comm channel |
+| `away` | Beam to the planet surface / beam back |
+| `attack` / `calm` | Discourage wildlife or peacefully befriend it with a ration pack |
+| `map` (`m`) | Show an ASCII deck plan or planetary surface map |
+| `log` (`journal`) | Track primary + optional objectives and Captain's score |
+| `inventory` (`i`), `crew`, `status` | Gear, roster, health, and progress |
+| `save [slot]` / `load [slot]` | Save and resume offline locally |
+| `help` (`?`), `quit` (`q`) | Command list / end session |
 
 ### Options
 

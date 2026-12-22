@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Away Team MUD launcher for Omarchy.
-# Runs the game in the current terminal; no install step required.
+# Runs in place if already in a terminal; otherwise opens an available terminal.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,4 +9,35 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 export PYTHONPATH="${REPO_ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
 
-exec "${PYTHON_BIN}" -m away_team_mud "$@"
+if [ -t 0 ] && [ -t 1 ]; then
+    exec "${PYTHON_BIN}" -m away_team_mud "$@"
+fi
+
+# Headless modes need no terminal emulator.
+for arg in "$@"; do
+    case "$arg" in
+        --demo|--selftest|--help|--version)
+            exec "${PYTHON_BIN}" -m away_team_mud "$@"
+            ;;
+    esac
+done
+
+quoted_args=""
+if [ $# -gt 0 ]; then
+    printf -v quoted_args '%q ' "$@"
+fi
+cmd="PYTHONPATH='${REPO_ROOT}/src' '${PYTHON_BIN}' -m away_team_mud ${quoted_args}; echo; read -r -p 'Press Enter to close…' _"
+
+for term in "${TERMINAL:-}" alacritty ghostty kitty foot wezterm konsole gnome-terminal xterm; do
+    [ -n "$term" ] || continue
+    if command -v "$term" >/dev/null 2>&1; then
+        case "$term" in
+            gnome-terminal) exec "$term" -- bash -c "$cmd" ;;
+            *) exec "$term" -e bash -c "$cmd" ;;
+        esac
+    fi
+done
+
+echo "away-team-mud: no terminal emulator found; run:" >&2
+echo "  PYTHONPATH=\"${REPO_ROOT}/src\" ${PYTHON_BIN} -m away_team_mud" >&2
+exit 1
