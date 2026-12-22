@@ -3,50 +3,52 @@
 ## The mission
 
 Your ship is in orbit over a temperate, rust-red planet. A faint artificial
-signal is coming from near the landing site. Investigate it, recover what
-you find, and beam back safely.
+signal is coming from a ruined outpost near the landing site. Explore your
+ship, gather supplies, beam down with your away team, investigate the planet
+and its sunken vault, and beam back safely with the **beacon core**.
 
-## The ship and the planet
+## The ship and the planet (14 rooms)
 
-- **Bridge** — command deck and viewscreen (east: sickbay, south: corridor)
-- **Corridor** — connects bridge, engineering, and the transporter room
-- **Sickbay** — the doctor, and a medkit worth taking
-- **Engineering** — the engine core, the chief, and a spanner
-- **Transporter Room** — use `away` here to beam down
-- **Planet Surface** — landing site; east to the ruins, north to the ridge
-- **Rocky Ridge** — a view over the dry riverbed
-- **Ruined Outpost** — the chiming beacon, its core, and one shaggy,
-  six-legged local who objects to visitors
+### Starship decks
+- **Bridge** — command deck and viewscreen (`west` Science Lab, `east` Sickbay, `south` Corridor)
+- **Science Lab** — Lieutenant Reyes (analyzes your mineral sample & star chart) and a `ration pack`
+- **Sickbay** — Dr. Okafor (heals you to 100 HP when you `talk doctor`) and a `medkit`
+- **Corridor** — connects Bridge, Crew Mess, Engineering, and Transporter Room
+- **Crew Mess** — warm lamps and a `thermos of tea` (+15 HP)
+- **Engineering** — Chief Lindqvist and her favourite `spanner`
+- **Transporter Room** — Ensign Park; type `away` here to beam down
+
+### Planet surface & underground
+- **Planet Surface** — standing stones and a `sample case` (`north` Ridge, `east` Ruins, `south` Dry Riverbed)
+- **Rocky Ridge** — overlooks the riverbed (`north` Canyon Relay Dish, `east` Ruins, `south` Surface)
+- **Canyon Relay Dish** — jammed parabolic dish that you can repair with `use spanner`
+- **Dry Riverbed** — glittering crystal veins where `use sample case` collects a `mineral sample` (`east` Tidal Cave)
+- **Tidal Cave** — glowing turquoise moss and an ancient `power cell`
+- **Ruined Outpost** — the chiming `beacon core`, steps `down` to the vault, and a shaggy six-legged creature
+- **Sunken Vault** — dormant holographic star-chart archive (awaken with `use power cell`) and an `ancient star chart`
 
 ## Commands
 
 | Command | Effect |
 | --- | --- |
 | `look` / `l` | Describe the current room, items, and exits |
-| `go n/s/e/w`, or `n`, `south`, … | Move (up/down also work where exits exist) |
-| `scan` | Hand-scanner reading for the current area |
-| `hail` | Open a comm channel; who answers depends on where you are |
+| `go n/s/e/w/u/d`, or `n`, `down`, … | Move |
+| `examine <thing>` / `x <thing>` | Inspect an item, crew member, creature, or equipment |
+| `take <item>` / `drop <item>` | Pick up or set down an item |
+| `use <item>` | Use medkit, tea, spanner, sample case, ration pack, or power cell |
+| `talk [person]` | Speak with a crew member in the room |
+| `scan` / `hail` | Scan the current area or open a comm channel |
 | `away` | Beam down from the transporter room; beam back from the surface |
 | `attack` | Discourage the creature in the ruins (it nips back) |
-| `take <item>` | Pick up a visible item, e.g. `take beacon core` |
-| `inventory` / `i` | List what you are carrying |
-| `crew` | Away team roster |
-| `status` | Health, location, turns, mission progress |
-| `help` / `?` | Command list |
-| `quit` / `q` | End the session |
+| `calm` | Offer a `ration pack` to peacefully befriend the creature |
+| `map` / `m` | Show ASCII map of the starship deck or planet surface |
+| `log` / `journal` | Track primary & optional objectives and Captain's score |
+| `inventory` / `i`, `crew`, `status` | Gear, roster, health, score, and mission progress |
+| `save [slot]` / `load [slot]` | Save and resume progress offline in `~/.local/share/away-team-mud/` |
+| `help` / `?`, `quit` / `q` | Command list / end session |
 
-## Options
+## Tips for a Legendary Explorer rating
 
-- `--seed N` — reproducible randomness (combat rolls); default 42.
-- `--demo` — play a complete scripted session headlessly and exit.
-- `--selftest` — same script, but verify the mission completes (exit 0/1).
-- `--no-colour` — no ANSI colour; `NO_COLOR=1` in the environment does the
-  same. Colour is never used when output is piped.
-
-## Tips
-
-- `scan` and `hail` give different answers in different places — try them on
-  the bridge and on the surface.
-- The creature can be discouraged in a few `attack`s; watch your health in
-  `status`.
-- The mission ends when you beam back carrying the beacon core.
+- Visit the **Science Lab** (`west` of Bridge) and **Engineering** before beaming down to grab the `ration pack` and `spanner`.
+- Use `calm` at the **Ruined Outpost** with the `ration pack` for a peaceful resolution and bonus points.
+- Collect the `mineral sample` at the **Dry Riverbed**, power the **Sunken Vault** with the `power cell` from the **Tidal Cave**, repair the **Canyon Relay Dish**, and have Lt. Reyes analyze your sample back on the ship before beaming home with the `beacon core`!

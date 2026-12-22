@@ -1,11 +1,13 @@
 # Away Team MUD — Wiki
 
 Welcome aboard. Away Team MUD is an original, generic science-fiction text
-adventure: command a starship, beam down with your away team, and investigate
-a mysterious beacon on a rust-red planet.
+adventure: command a 14-room starship and planetary landing zone, speak with
+your crew, repair an ancient relay dish, collect mineral samples, awaken a
+sunken vault archive, resolve a wildlife encounter by combat or diplomacy, and
+bring the beacon core home.
 
-- [Playing](Playing.md) — commands, the mission, and options
-- [Development](Development.md) — layout, tests, and contributing
+- [Playing](Playing.md) — 14 rooms, full verb list, puzzles, peaceful ending, saves.
+- [Development](Development.md) — layout, tests, and extending the world.
 
 Quick start:
 
