@@ -140,3 +140,11 @@ project, using only generic science-fiction ideas.
 ## Licence
 
 [MIT](LICENSE) © 2026 Brian Ward.
+
+
+## Install and remove
+
+```sh
+omarchy plugin add https://github.com/sumoward/omarchy-away-team-mud.git --enable
+omarchy plugin remove io.github.sumoward.away-team-mud
+```
