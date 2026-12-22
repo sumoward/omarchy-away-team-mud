@@ -1,0 +1,12 @@
+{
+  "id": "io.github.sumoward.away-team-mud",
+  "name": "Away Team MUD",
+  "description": "An original generic sci-fi text adventure: command a starship, beam down with your away team, and investigate a mysterious beacon.",
+  "version": "0.1.0",
+  "author": "Brian Ward",
+  "category": "Games",
+  "homepage": "https://github.com/sumoward/omarchy-away-team-mud",
+  "license": "MIT",
+  "entry": "scripts/launch.sh",
+  "keywords": ["game", "mud", "text-adventure", "sci-fi", "terminal"]
+}
