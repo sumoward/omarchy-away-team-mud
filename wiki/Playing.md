@@ -14,7 +14,7 @@ and its sunken vault, and beam back safely with the **beacon core**.
 - **Science Lab** — Lieutenant Reyes (analyzes your mineral sample & star chart) and a `ration pack`
 - **Sickbay** — Dr. Okafor (heals you to 100 HP when you `talk doctor`) and a `medkit`
 - **Corridor** — connects Bridge, Crew Mess, Engineering, and Transporter Room
-- **Crew Mess** — warm lamps and a `thermos of tea` (+15 HP)
+- **Crew Mess** — warm lamps and a `thermos of tea` (restores up to 15 HP)
 - **Engineering** — Chief Lindqvist and her favourite `spanner`
 - **Transporter Room** — Ensign Park; type `away` here to beam down
 
@@ -34,7 +34,7 @@ and its sunken vault, and beam back safely with the **beacon core**.
 | `look` / `l`, `look at <thing>` | Describe the current room, items, and exits, or inspect something |
 | `go n/s/e/w/u/d`, or `n`, `down`, … | Move |
 | `examine <thing>` / `x <thing>` | Inspect an item, crew member, creature, or equipment |
-| `take <item>` / `drop <item>` | Pick up or set down an item |
+| `take <item>` / `drop <item>` (`put down <item>`) | Pick up or set down an item |
 | `use <item>` | Use medkit, tea, spanner, sample case, ration pack, or power cell |
 | `talk [person]` | Speak with a crew member in the room |
 | `scan` / `hail` | Scan the current area or open a comm channel |
@@ -44,11 +44,19 @@ and its sunken vault, and beam back safely with the **beacon core**.
 | `map` / `m` | Show ASCII map of the starship deck or planet surface |
 | `log` / `journal` | Track primary & optional objectives and Captain's score |
 | `inventory` / `i`, `crew`, `status` | Gear, roster, health, score, and mission progress |
-| `save [slot]` / `load [slot]` | Save and resume progress offline in `~/.local/share/away-team-mud/saves/` (slot names: letters, numbers, `-`, `_`) |
+| `save [slot]` / `load [slot]` | Save and resume progress offline (default slot: `quicksave`; slot names: letters, numbers, `-`, `_`) |
 | `help` / `?`, `quit` / `q` | Command list / end session |
+
+Item names match whole words or prefixes of at least three letters. Articles
+are ignored, so `take the med` works for the medkit.
+
+Saves go in `~/.local/share/away-team-mud/saves/` by default. If
+`XDG_DATA_HOME` is set to an absolute path, saves go in
+`$XDG_DATA_HOME/away-team-mud/saves/` instead.
 
 ## Tips for a Legendary Explorer rating
 
 - Visit the **Science Lab** (`west` of Bridge) and **Engineering** before beaming down to grab the `ration pack` and `spanner`.
 - Use `calm` at the **Ruined Outpost** with the `ration pack` for a peaceful resolution and bonus points.
-- Collect the `mineral sample` at the **Dry Riverbed**, power the **Sunken Vault** with the `power cell` from the **Tidal Cave**, repair the **Canyon Relay Dish**, and have Lt. Reyes analyze your sample back on the ship before beaming home with the `beacon core`!
+- Collect the `mineral sample` at the **Dry Riverbed**, power the **Sunken Vault** with the `power cell` from the **Tidal Cave**, and repair the **Canyon Relay Dish**.
+- Beam back without the `beacon core` so Lt. Reyes can analyze your sample in the **Science Lab**. Then beam down again to retrieve the core: returning to the ship with it ends the mission immediately.
