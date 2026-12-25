@@ -891,8 +891,10 @@ class Game:
         if not isinstance(data, dict):
             raise ValueError("save is not an object")
 
+        fresh = Game(seed=self.seed)
+
         def value(key: str, kind: type):
-            found = data.get(key, getattr(self, key))
+            found = data.get(key, getattr(fresh, key))
             if type(found) is not kind:
                 raise ValueError(f"bad {key}")
             return found
@@ -912,7 +914,8 @@ class Game:
         room_items = data.get("room_items", {})
         if not isinstance(room_items, dict):
             raise ValueError("bad room_items")
-        inventory = items(data.get("inventory", ["hand scanner", "communicator"]))
+        inventory = items(data.get("inventory", fresh.inventory))
+        fresh.beacon_recovered = "beacon core" in inventory
         restored = {k: items(v) for k, v in room_items.items() if k in self.rooms}
         numbers = {k: value(k, int) for k in ("health", "creature_health", "turns")}
         flags = {k: value(k, bool) for k in (
@@ -923,8 +926,8 @@ class Game:
         self.location = location
         self.visited = set(visited) | {location}
         self.inventory = inventory
-        for key, found in restored.items():
-            self.rooms[key].items = found
+        for key, room in self.rooms.items():
+            room.items = restored.get(key, fresh.rooms[key].items)
         for key, found in {**numbers, **flags}.items():
             setattr(self, key, found)
 

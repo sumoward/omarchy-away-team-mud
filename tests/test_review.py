@@ -111,6 +111,18 @@ class TestSaves(unittest.TestCase):
                 self.assertIn("No valid save", game._load("x", save_dir=self.dir))
                 self.assertEqual(game.to_dict(), before)
 
+    def test_missing_fields_do_not_leak_from_the_active_session(self):
+        game = play("east", "take medkit")
+        game.beacon_recovered = True
+        game.health = 5
+        game.load_dict({"location": "surface"})
+        fresh = Game()
+        self.assertFalse(game.beacon_recovered)
+        self.assertEqual(game.health, fresh.health)
+        self.assertEqual(game.to_dict()["room_items"], fresh.to_dict()["room_items"])
+        game.load_dict({"inventory": ["beacon core"]})
+        self.assertTrue(game.beacon_recovered)
+
     def test_bad_slot_names_are_refused(self):
         for slot in ("../x", "!!!", "a b", ""):
             with self.subTest(slot=slot):
