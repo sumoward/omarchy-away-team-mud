@@ -31,6 +31,10 @@ cmd=(bash -c "$run" "${PYTHON_BIN}" "${PYTHONPATH}" "$@")
 for term in "${TERMINAL:-}" xdg-terminal-exec alacritty ghostty kitty foot wezterm konsole gnome-terminal xterm; do
     [ -n "$term" ] || continue
     if command -v "$term" >/dev/null 2>&1; then
+        # It can be installed with no terminal registered, so probe it first.
+        if [ "${term##*/}" = xdg-terminal-exec ] && ! "$term" --print-id >/dev/null 2>&1; then
+            continue
+        fi
         case "${term##*/}" in
             gnome-terminal) exec "$term" -- "${cmd[@]}" ;;
             wezterm) exec "$term" start -- "${cmd[@]}" ;;
