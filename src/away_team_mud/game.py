@@ -892,7 +892,7 @@ class Game:
         if not isinstance(data, dict):
             raise ValueError("save is not an object")
 
-        fresh = Game(seed=self.seed)
+        fresh = Game()
 
         def value(key: str, kind: type):
             found = data.get(key, getattr(fresh, key))

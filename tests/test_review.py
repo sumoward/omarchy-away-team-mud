@@ -156,6 +156,14 @@ class TestSaves(unittest.TestCase):
         reference.location = "ruins"
         self.assertEqual(game.handle("attack"), reference.handle("attack"))
 
+    def test_save_without_seed_uses_the_default_seed(self):
+        game = Game(seed=99)
+        game.load_dict({"location": "ruins"})
+        reference = Game()
+        reference.location = "ruins"
+        self.assertEqual(game.seed, reference.seed)
+        self.assertEqual(game.handle("attack"), reference.handle("attack"))
+
     def test_bad_slot_names_are_refused(self):
         for slot in ("../x", "!!!", "a b", ""):
             with self.subTest(slot=slot):
