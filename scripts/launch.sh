@@ -3,7 +3,7 @@
 # Runs in place if already in a terminal; otherwise opens an available terminal.
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 PYTHON_BIN="${PYTHON_BIN:-python3}"
@@ -16,24 +16,25 @@ fi
 # Headless modes need no terminal emulator.
 for arg in "$@"; do
     case "$arg" in
-        --demo|--selftest|--help|--version)
+        --demo|--selftest|-h|--help|--version)
             exec "${PYTHON_BIN}" -m away_team_mud "$@"
             ;;
     esac
 done
 
-quoted_args=""
-if [ $# -gt 0 ]; then
-    printf -v quoted_args '%q ' "$@"
-fi
-cmd="PYTHONPATH='${REPO_ROOT}/src' '${PYTHON_BIN}' -m away_team_mud ${quoted_args}; echo; read -r -p 'Press Enter to close…' _"
+# Paths and arguments go through as positional parameters, never as shell source.
+# PYTHONPATH is passed too: server-based terminals do not inherit this environment.
+# shellcheck disable=SC2016
+run='export PYTHONPATH="$1"; shift; "$0" -m away_team_mud "$@"; echo; read -r -p "Press Enter to close…" _'
+cmd=(bash -c "$run" "${PYTHON_BIN}" "${PYTHONPATH}" "$@")
 
-for term in "${TERMINAL:-}" alacritty ghostty kitty foot wezterm konsole gnome-terminal xterm; do
+for term in "${TERMINAL:-}" xdg-terminal-exec alacritty ghostty kitty foot wezterm konsole gnome-terminal xterm; do
     [ -n "$term" ] || continue
     if command -v "$term" >/dev/null 2>&1; then
-        case "$term" in
-            gnome-terminal) exec "$term" -- bash -c "$cmd" ;;
-            *) exec "$term" -e bash -c "$cmd" ;;
+        case "${term##*/}" in
+            gnome-terminal) exec "$term" -- "${cmd[@]}" ;;
+            wezterm) exec "$term" start -- "${cmd[@]}" ;;
+            *) exec "$term" -e "${cmd[@]}" ;;
         esac
     fi
 done

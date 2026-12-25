@@ -1,37 +1,28 @@
 // Away Team MUD — bar widget launcher.
 import QtQuick
 import Quickshell
+import qs.Ui
 
-Item {
+BarWidget {
     id: root
-    implicitWidth: pill.implicitWidth
-    implicitHeight: 28
+    moduleName: "io.github.sumoward.away-team-mud"
 
-    Rectangle {
-        id: pill
+    readonly property string launcher: decodeURIComponent(
+        String(Qt.resolvedUrl("scripts/launch.sh")).replace(/^file:\/\//, ""))
+
+    implicitWidth: button.implicitWidth
+    implicitHeight: button.implicitHeight
+
+    function launch() {
+        Quickshell.execDetached(["bash", "-lc", "exec \"$1\"", "away-team-mud", root.launcher])
+    }
+
+    WidgetButton {
+        id: button
         anchors.fill: parent
-        implicitWidth: label.implicitWidth + 18
-        radius: 6
-        color: mouseArea.containsMouse ? "#313244" : "transparent"
-
-        Text {
-            id: label
-            anchors.centerIn: parent
-            text: "Away Team"
-            color: "#89dceb"
-            font.pixelSize: 13
-            font.bold: mouseArea.containsMouse
-        }
-
-        MouseArea {
-            id: mouseArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: Quickshell.execDetached([
-                "bash", "-lc",
-                "exec \"$HOME/.config/omarchy/plugins/io.github.sumoward.away-team-mud/scripts/launch.sh\""
-            ])
-        }
+        bar: root.bar
+        text: root.vertical ? "AT" : "Away Team"
+        tooltipText: "Play Away Team MUD"
+        onPressed: root.launch()
     }
 }

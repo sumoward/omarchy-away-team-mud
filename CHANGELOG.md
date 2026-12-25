@@ -6,6 +6,26 @@ and the project aims to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `look at <thing>` and `put down <item>`; articles (`take the medkit`) are ignored.
+
+### Changed
+
+- The bar widget uses Omarchy's `BarWidget`/`WidgetButton`, so it follows the
+  theme, fits vertical bars, has a tooltip, and finds its own launcher.
+
+### Fixed
+
+- A damaged or hand-edited save no longer crashes the game or half-loads.
+- Saving is atomic; invalid slot names are refused instead of being rewritten
+  (`save !!!` used to overwrite the quicksave).
+- Item and crew names match whole words, so `drop c` no longer drops the
+  communicator and `talk chief` in Sickbay no longer reaches the doctor.
+- `map` connectors stay aligned wherever you are.
+- `calm` after befriending the creature, and Lt. Reyes' ration pack hint.
+- The launcher handles paths containing quotes, and tries `xdg-terminal-exec`.
+
 ## [0.2.0] - 2026-12-22
 
 ### Fixed

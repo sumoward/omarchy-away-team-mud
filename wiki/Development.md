@@ -7,9 +7,9 @@ src/away_team_mud/
   game.py      14-room world, crew dialogue, item/puzzle engine, ASCII map, save/load, demo/selftest
   cli.py       argparse entry point (--seed/--demo/--selftest/--no-colour) + readline history
   __main__.py  python -m away_team_mud
-tests/         unittest suite (24 tests covering movement, puzzles, peaceful ending, save/load, CLI)
+tests/         unittest suite (movement, puzzles, peaceful ending, map, save/load, CLI, launcher)
 scripts/launch.sh  executable Omarchy launcher (auto-opens terminal when no TTY)
-BarWidget.qml      Omarchy bar launcher tile
+BarWidget.qml      Omarchy bar widget (extends qs.Ui BarWidget)
 manifest.json      Omarchy plugin manifest (io.github.sumoward.away-team-mud, Games)
 wiki/              these pages
 .github/workflows/ci.yml   tests + selftest on Python 3.10–3.13

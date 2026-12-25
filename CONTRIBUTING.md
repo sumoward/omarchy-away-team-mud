@@ -13,7 +13,7 @@ Thanks for your interest in Away Team MUD.
 
 ## Workflow
 
-1. Fork and branch from `main`.
+1. Fork and branch from `master`.
 2. Make your change, with tests (`tests/`, `unittest` style).
 3. Run the checks:
 
