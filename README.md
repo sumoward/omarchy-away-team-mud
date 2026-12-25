@@ -30,10 +30,11 @@ cd omarchy-away-team-mud
 ./scripts/launch.sh
 ```
 
-Or install it properly:
+Or install the command (Arch and Omarchy refuse a system-wide `pip install`,
+so use `pipx`, or `pip` inside a virtual environment):
 
 ```sh
-pip install .
+pipx install .
 away-team-mud
 ```
 
@@ -48,17 +49,18 @@ PYTHONPATH=src python3 -m away_team_mud
 ```text
 AWAY TEAM MUD  (seed 42)
 An original text adventure of starships and strange planets.
-Type 'help' for commands.
+Type 'help' for commands, 'map' for deck/surface plan, 'log' for objectives.
 
 Bridge
 A quiet command deck. A wide viewscreen shows a rust-red planet turning
 slowly below. Consoles murmur; the captain's chair is empty because the
 captain is, for once, you.
-Exits: east, south.
+Exits: east, south, west.
 
 > scan
 Long-range scan: one temperate planet, breathable air, faint artificial
-signals near the landing site.
+signals near the landing site and a damaged relay dish on a northern canyon
+rim.
 
 > go south
 Corridor
@@ -84,14 +86,14 @@ the beacon core home.
 
 | Command | What it does |
 | --- | --- |
-| `look` (`l`) | Describe where you are |
+| `look` (`l`), `look at <thing>` | Describe where you are, or inspect something |
 | `go n/s/e/w/u/d` (or `n`, `down`, …) | Move |
 | `examine <thing>` (`x`) | Inspect items, crew, creatures, or equipment |
 | `take <item>` / `drop <item>` | Pick up or set down an item |
 | `use <item>` | Use medkit, spanner, sample case, ration pack, tea, or power cell |
 | `talk [person]` | Speak with crew members (Dr. Okafor heals you in Sickbay!) |
 | `scan` / `hail` | Scan the area or open a comm channel |
-| `away` | Beam to the planet surface / beam back |
+| `away` | Beam down from the Transporter Room / beam back from the planet (not the vault) |
 | `attack` / `calm` | Discourage wildlife or peacefully befriend it with a ration pack |
 | `map` (`m`) | Show an ASCII deck plan or planetary surface map |
 | `log` (`journal`) | Track primary + optional objectives and Captain's score |
@@ -116,7 +118,8 @@ text. See [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
 This repo is an Omarchy plugin (`manifest.json`, category **Games**, id
 `io.github.sumoward.away-team-mud`). The launcher is `scripts/launch.sh`,
-which runs the game in the current terminal with no install step.
+which runs the game with no install step: in the current terminal, or in a new
+one when started from the **Away Team** bar widget.
 
 ## Development
 
@@ -148,3 +151,6 @@ project, using only generic science-fiction ideas.
 omarchy plugin add https://github.com/sumoward/omarchy-away-team-mud.git --enable
 omarchy plugin remove io.github.sumoward.away-team-mud
 ```
+
+Removing the plugin keeps your saves; delete
+`~/.local/share/away-team-mud/` to remove them too.

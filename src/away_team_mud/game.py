@@ -10,6 +10,7 @@ import json
 import os
 import random
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -27,8 +28,18 @@ DIRECTIONS = {
 SHIP_ROOMS = {"bridge", "lab", "sickbay", "corridor", "mess", "engineering", "transporter"}
 PLANET_ROOMS = {"surface", "ridge", "relay", "riverbed", "cave", "ruins", "vault"}
 
+ARTICLES = {"a", "an", "the"}
+NPC_ALIASES = {
+    "lab": {"lieutenant", "lt", "reyes"},
+    "sickbay": {"dr", "doctor", "doc", "okafor"},
+    "engineering": {"chief", "engineer", "lindqvist"},
+    "transporter": {"ensign", "park"},
+}
+BAD_SLOT = "Slot names use letters, numbers, '-' or '_' only."
+
 HELP = """Commands:
   look (l)              Describe where you are
+  look at <thing>       Same as examine
   go <direction>        Move: n, s, e, w, u, d (or north/south/east/west/up/down)
   n / s / e / w / u / d Move directly
   examine <thing> (x)   Inspect an item, crew member, creature, or room
@@ -39,7 +50,7 @@ HELP = """Commands:
   scan                  Scan the area with your hand scanner
   hail                  Open a comm channel and hail whoever may answer
   away                  Beam to the planet surface (from the transporter room);
-                        use it again on the surface to beam back
+                        use it again planetside (not in the vault) to beam back
   attack                Discourage a hostile creature here, if any
   calm                  Try a peaceful approach with local wildlife (needs ration)
   inventory (i)         List what you are carrying
@@ -263,8 +274,24 @@ CREW = [
 
 def default_save_dir() -> Path:
     xdg = os.environ.get("XDG_DATA_HOME")
-    base = Path(xdg) if xdg else Path.home() / ".local" / "share"
+    base = Path(xdg) if xdg and Path(xdg).is_absolute() else Path.home() / ".local" / "share"
     return base / "away-team-mud" / "saves"
+
+
+def find_item(query: str, names: list[str]) -> str | None:
+    """Match a typed name against whole words (or 3+ letter word prefixes)."""
+    words = [w for w in query.split() if w not in ARTICLES]
+    if not words:
+        return None
+    wanted = " ".join(words)
+    if wanted in names:
+        return wanted
+    for name in names:
+        parts = name.split()
+        if all(w in parts or (len(w) >= 3 and any(p.startswith(w) for p in parts))
+               for w in words):
+            return name
+    return None
 
 
 class Game:
@@ -400,6 +427,8 @@ class Game:
         if verb in ("help", "?", "commands"):
             return HELP
         if verb in ("look", "l"):
+            if rest.startswith("at "):
+                return self._examine(rest.removeprefix("at ").strip())
             return self.look()
         if verb in DIRECTIONS:
             return self._move(DIRECTIONS[verb])
@@ -422,7 +451,7 @@ class Game:
         if verb in ("take", "get", "pick"):
             return self._take(rest.removeprefix("up ").strip())
         if verb in ("drop", "leave", "put"):
-            return self._drop(rest.strip())
+            return self._drop(rest.removeprefix("down ").strip())
         if verb == "use":
             return self._use(rest.strip())
         if verb in ("talk", "speak", "ask"):
@@ -456,7 +485,14 @@ class Game:
         self.visited.add(target)
         return self.look()
 
+    def _is_npc(self, name: str) -> bool:
+        words = [w for w in name.replace(".", "").split() if w not in ARTICLES]
+        aliases = NPC_ALIASES.get(self.location, set())
+        return bool(words) and all(w in aliases for w in words)
+
     def _examine(self, target: str) -> str:
+        words = [w for w in target.split() if w not in ARTICLES]
+        target = " ".join(words)
         if not target or target in ("room", "around", "here"):
             return self.look()
         room = self.rooms[self.location]
@@ -469,10 +505,10 @@ class Game:
                     f"{self.creature_health}/30). It looks hungry as much as territorial."
                 )
             return "Only footprints leading back into the red scrub remain."
-        for item in self.inventory + room.items:
-            if target in item:
-                return f"{item.title()}: {ITEM_DESCRIPTIONS.get(item, 'Standard expedition gear.')}"
-        if room.npc and target in room.npc.lower():
+        item = find_item(target, self.inventory + room.items)
+        if item:
+            return f"{item.title()}: {ITEM_DESCRIPTIONS.get(item, 'Standard expedition gear.')}"
+        if room.npc and self._is_npc(target):
             return f"{room.npc} is on duty here. Try 'talk {room.npc.split()[-1].lower()}'."
         if target in ("dish", "relay") and self.location == "relay":
             return (
@@ -590,10 +626,10 @@ class Game:
         return text
 
     def _calm(self) -> str:
+        if self.location == "ruins" and self.creature_pacified:
+            return "The creature is already happily munching beside the ruins."
         if self.location != "ruins" or not self.creature_alive:
             return "There is no wild creature here to calm."
-        if self.creature_pacified:
-            return "The creature is already happily munching beside the ruins."
         if "ration pack" not in self.inventory:
             return (
                 "You hold out an empty hand and speak softly. The creature "
@@ -613,7 +649,7 @@ class Game:
         room = self.rooms[self.location]
         if not item:
             return "Take what? Name an item you can see."
-        match = next((i for i in room.items if item in i), None)
+        match = find_item(item, room.items)
         if match is None:
             return f"There is no '{item}' here."
         room.items.remove(match)
@@ -630,7 +666,7 @@ class Game:
     def _drop(self, item: str) -> str:
         if not item:
             return "Drop what? Name an item you are carrying."
-        match = next((i for i in self.inventory if item in i), None)
+        match = find_item(item, self.inventory)
         if match is None:
             return f"You are not carrying '{item}'."
         if match in ("hand scanner", "communicator"):
@@ -644,7 +680,7 @@ class Game:
     def _use(self, item: str) -> str:
         if not item:
             return "Use what? Name an item in your inventory."
-        match = next((i for i in self.inventory if item in i), None)
+        match = find_item(item, self.inventory)
         if match is None:
             return f"You are not carrying '{item}'."
         if match == "medkit":
@@ -707,7 +743,7 @@ class Game:
         room = self.rooms[self.location]
         if not room.npc:
             return "There is nobody here to chat with (try 'hail' to reach the ship)."
-        if person and person not in room.npc.lower() and person not in ("doctor", "doc", "chief", "ensign", "lieutenant"):
+        if person and not self._is_npc(person):
             return f"Only {room.npc} is here right now."
         if self.location == "sickbay":
             if self.health < 100:
@@ -751,6 +787,8 @@ class Game:
                     "\"Captain, these are coordinates for a whole network of "
                     "peaceful listening posts! Wait until the admiralty sees this!\""
                 )
+            if "ration pack" not in room.items:
+                return "Lieutenant Reyes grins. \"Bring me anything interesting you find down there!\""
             return (
                 "Lieutenant Reyes waves at the ration pack on the bench. "
                 "\"Grab a ration pack if you're beaming down — my scans show "
@@ -761,32 +799,35 @@ class Game:
     def _render_map(self) -> str:
         def tag(key: str, label: str) -> str:
             if key == self.location:
-                return f"[*{label}*]"
-            if key in self.visited:
-                return f"[{label}]"
-            return "[  ?  ]"
+                text = f"[*{label}*]"
+            elif key in self.visited:
+                text = f"[{label}]"
+            else:
+                text = "[  ?  ]"
+            return text.center(12)
 
+        stem = " " * 7 + "|"
         if self.location in SHIP_ROOMS:
             lines = [
                 "Starship Deck Plan  (* = you)",
                 f"  {tag('lab', 'Lab')} -- {tag('bridge', 'Bridge')} -- {tag('sickbay', 'Sickbay')}",
-                "               |",
+                " " * 24 + "|",
                 f"  {tag('mess', 'Mess')} -- {tag('corridor', 'Corridor')} -- {tag('transporter', 'Transp')}",
-                "               |",
-                f"          {tag('engineering', 'Engine')}",
+                " " * 24 + "|",
+                f"  {' ' * 16}{tag('engineering', 'Engine')}",
             ]
         else:
             lines = [
                 "Planet Surface & Ruins  (* = you)",
-                f"             {tag('relay', 'Relay')}",
-                "                |",
-                f"             {tag('ridge', 'Ridge')} --+",
-                "                |        |",
-                f"          {tag('surface', 'Surface')} -- {tag('ruins', 'Ruins')}  (down -> {tag('vault', 'Vault')})",
-                "                |",
-                f"          {tag('riverbed', 'River')} -- {tag('cave', 'Cave')}",
+                f"  {tag('relay', 'Relay')}",
+                stem,
+                f"  {tag('ridge', 'Ridge')}{'-' * 9}+",
+                stem + " " * 15 + "|",
+                f"  {tag('surface', 'Surface')} -- {tag('ruins', 'Ruins')}  (down -> {tag('vault', 'Vault').strip()})",
+                stem,
+                f"  {tag('riverbed', 'River')} -- {tag('cave', 'Cave')}",
             ]
-        return "\n".join(lines)
+        return "\n".join(line.rstrip() for line in lines)
 
     def _mission_log(self) -> str:
         def box(done: bool) -> str:
@@ -846,51 +887,81 @@ class Game:
         }
 
     def load_dict(self, data: dict) -> None:
-        self.location = str(data.get("location", "bridge"))
-        if self.location not in self.rooms:
-            self.location = "bridge"
-        self.visited = set(data.get("visited", [self.location]))
-        self.health = int(data.get("health", 100))
-        self.inventory = list(data.get("inventory", ["hand scanner", "communicator"]))
-        room_items = data.get("room_items", {})
-        if isinstance(room_items, dict):
-            for k, room in self.rooms.items():
-                if k in room_items and isinstance(room_items[k], list):
-                    room.items = list(room_items[k])
-        self.creature_health = int(data.get("creature_health", 30))
-        self.creature_alive = bool(data.get("creature_alive", True))
-        self.creature_pacified = bool(data.get("creature_pacified", False))
-        self.hailed = bool(data.get("hailed", False))
-        self.scanned_surface = bool(data.get("scanned_surface", False))
-        self.relay_repaired = bool(data.get("relay_repaired", False))
-        self.sample_collected = bool(data.get("sample_collected", False))
-        self.sample_analyzed = bool(data.get("sample_analyzed", False))
-        self.vault_powered = bool(data.get("vault_powered", False))
-        self.beacon_recovered = bool(data.get("beacon_recovered", False))
-        self.turns = int(data.get("turns", 0))
-        self.over = bool(data.get("over", False))
-        self.won = bool(data.get("won", False))
+        """Restore a saved session; raises ValueError and changes nothing if invalid."""
+        if not isinstance(data, dict):
+            raise ValueError("save is not an object")
 
-    def _slot_path(self, slot: str, save_dir: Path | None = None) -> Path:
-        safe = "".join(c for c in slot if c.isalnum() or c in ("-", "_")) or "quicksave"
-        return (save_dir or default_save_dir()) / f"{safe}.json"
+        fresh = Game(seed=self.seed)
+
+        def value(key: str, kind: type):
+            found = data.get(key, getattr(fresh, key))
+            if type(found) is not kind:
+                raise ValueError(f"bad {key}")
+            return found
+
+        def items(found: object) -> list[str]:
+            if not isinstance(found, list) or not all(
+                    isinstance(i, str) and i in ITEM_DESCRIPTIONS for i in found):
+                raise ValueError("bad item list")
+            return list(found)
+
+        location = data.get("location", "bridge")
+        if not isinstance(location, str) or location not in self.rooms:
+            location = "bridge"
+        visited = data.get("visited", [location])
+        if not isinstance(visited, list) or not all(isinstance(v, str) for v in visited):
+            raise ValueError("bad visited")
+        room_items = data.get("room_items", {})
+        if not isinstance(room_items, dict):
+            raise ValueError("bad room_items")
+        inventory = items(data.get("inventory", fresh.inventory))
+        fresh.beacon_recovered = "beacon core" in inventory
+        restored = {k: items(v) for k, v in room_items.items() if k in self.rooms}
+        numbers = {k: value(k, int) for k in ("health", "creature_health", "turns")}
+        flags = {k: value(k, bool) for k in (
+            "creature_alive", "creature_pacified", "hailed", "scanned_surface",
+            "relay_repaired", "sample_collected", "sample_analyzed",
+            "vault_powered", "beacon_recovered", "over", "won")}
+
+        self.location = location
+        self.visited = set(visited) | {location}
+        self.inventory = inventory
+        for key, room in self.rooms.items():
+            room.items = restored.get(key, fresh.rooms[key].items)
+        for key, found in {**numbers, **flags}.items():
+            setattr(self, key, found)
+
+    def _slot_path(self, slot: str, save_dir: Path | None = None) -> Path | None:
+        if not slot or not all(c.isalnum() or c in "-_" for c in slot):
+            return None
+        return (save_dir or default_save_dir()) / f"{slot}.json"
 
     def _save(self, slot: str, save_dir: Path | None = None) -> str:
         path = self._slot_path(slot, save_dir)
+        if path is None:
+            return BAD_SLOT
+        temp = None
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(self.to_dict(), indent=2) + "\n", encoding="utf-8")
+            with tempfile.NamedTemporaryFile(
+                    "w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False) as handle:
+                temp = Path(handle.name)
+                handle.write(json.dumps(self.to_dict(), indent=2) + "\n")
+            os.replace(temp, path)
             return f"Session saved to slot '{path.stem}'."
         except OSError as exc:
+            if temp is not None:
+                temp.unlink(missing_ok=True)
             return f"Could not save session: {exc}"
 
     def _load(self, slot: str, save_dir: Path | None = None) -> str:
         path = self._slot_path(slot, save_dir)
+        if path is None:
+            return BAD_SLOT
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            self.load_dict(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, ValueError, RecursionError):
             return f"No valid save found for slot '{path.stem}'."
-        self.load_dict(data)
         return f"Loaded slot '{path.stem}'.\n\n" + self.look()
 
 

@@ -4,7 +4,9 @@ Away Team MUD is a text-first game designed to work well with assistive
 technology and plain terminals.
 
 - **Screen readers:** all game state is plain text; nothing is conveyed by
-  colour, position, or timing alone. There are no timed inputs.
+  colour or timing alone. There are no timed inputs.
+- **Map:** `map` is an ASCII drawing that relies on position. `look` always
+  lists the exits in words, so the map is never required.
 - **Colour:** ANSI colour is used only on interactive terminals and is fully
   disabled by setting `NO_COLOR=1` or passing `--no-colour`. Piped or
   redirected output is always plain text.
