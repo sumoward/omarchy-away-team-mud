@@ -54,6 +54,11 @@ Saves go in `~/.local/share/away-team-mud/saves/` by default. If
 `XDG_DATA_HOME` is set to an absolute path, saves go in
 `$XDG_DATA_HOME/away-team-mud/saves/` instead.
 
+A save keeps the seed and the random number generator state, so a loaded game
+continues exactly as it would have from the moment you saved. Saves made before
+this was recorded still load; their random sequence restarts from the saved
+seed.
+
 ## Tips for a Legendary Explorer rating
 
 - Visit the **Science Lab** (`west` of Bridge) and **Engineering** before beaming down to grab the `ration pack` and `spanner`.

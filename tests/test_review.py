@@ -102,6 +102,13 @@ class TestSaves(unittest.TestCase):
             {**good, "room_items": {"lab": [1]}},
             {**good, "visited": 3},
             {**good, "over": "false"},
+            {**good, "location": "lab", "seed": "7"},
+            {**good, "location": "lab", "rng_state": None},
+            {**good, "rng_state": [1, 2, 3]},
+            {**good, "rng_state": [-1] * 625},
+            {**good, "rng_state": [2**32] * 625},
+            {**good, "rng_state": [1.5] * 625},
+            {**good, "rng_state": [625] * 625},
         ]
         for data in bad:
             with self.subTest(data=data):
@@ -122,6 +129,30 @@ class TestSaves(unittest.TestCase):
         self.assertEqual(game.to_dict()["room_items"], fresh.to_dict()["room_items"])
         game.load_dict({"inventory": ["beacon core"]})
         self.assertTrue(game.beacon_recovered)
+
+    def test_loaded_game_continues_the_random_sequence(self):
+        game = Game(seed=7)
+        game.location = "ruins"
+        game.handle("attack")
+        game._save("x", save_dir=self.dir)
+        expected = game.handle("attack")
+        for other in (Game(seed=7), Game(seed=99), game):
+            with self.subTest(seed=other.seed):
+                other._load("x", save_dir=self.dir)
+                self.assertEqual(other.handle("attack"), expected)
+                self.assertEqual(other.seed, 7)
+
+    def test_save_without_rng_state_restarts_from_its_seed(self):
+        old = play("south").to_dict()
+        old.pop("rng_state", None)
+        old.update(seed=7, location="ruins")
+        (self.dir / "x.json").write_text(json.dumps(old), encoding="utf-8")
+        game = Game(seed=99)
+        game.rng.random()
+        self.assertIn("Loaded", game._load("x", save_dir=self.dir))
+        reference = Game(seed=7)
+        reference.location = "ruins"
+        self.assertEqual(game.handle("attack"), reference.handle("attack"))
 
     def test_bad_slot_names_are_refused(self):
         for slot in ("../x", "!!!", "a b", ""):

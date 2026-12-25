@@ -866,6 +866,7 @@ class Game:
     def to_dict(self) -> dict:
         return {
             "seed": self.seed,
+            "rng_state": list(self.rng.getstate()[1]),
             "location": self.location,
             "visited": sorted(self.visited),
             "health": self.health,
@@ -905,6 +906,15 @@ class Game:
                 raise ValueError("bad item list")
             return list(found)
 
+        seed = value("seed", int)
+        rng = random.Random(seed)
+        if "rng_state" in data:
+            state = data["rng_state"]
+            if not isinstance(state, list) or not all(
+                    type(n) is int and 0 <= n < 2**32 for n in state):
+                raise ValueError("bad rng_state")
+            rng.setstate((rng.VERSION, tuple(state), None))
+
         location = data.get("location", "bridge")
         if not isinstance(location, str) or location not in self.rooms:
             location = "bridge"
@@ -923,6 +933,8 @@ class Game:
             "relay_repaired", "sample_collected", "sample_analyzed",
             "vault_powered", "beacon_recovered", "over", "won")}
 
+        self.seed = seed
+        self.rng = rng
         self.location = location
         self.visited = set(visited) | {location}
         self.inventory = inventory
