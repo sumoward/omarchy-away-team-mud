@@ -75,8 +75,8 @@ Planet Surface
 Red dust, low scrub, and a sky the colour of weak tea. ...
 ```
 
-Explore a 14-room starship and planet — Bridge, Science Lab, Crew Mess,
-Sickbay, Engineering, Transporter Room, Planet Surface, Rocky Ridge, Canyon
+Explore a 14-room starship and planet — Bridge, Science Lab, Corridor, Crew
+Mess, Sickbay, Engineering, Transporter Room, Planet Surface, Rocky Ridge, Canyon
 Relay Dish, Dry Riverbed, Tidal Cave, Ruined Outpost, and the Sunken Vault —
 talk to your crew, repair the relay, collect mineral samples, awaken the
 ancient archive, resolve the wildlife encounter by wits or rations, and bring
@@ -89,7 +89,7 @@ the beacon core home.
 | `look` (`l`), `look at <thing>` | Describe where you are, or inspect something |
 | `go n/s/e/w/u/d` (or `n`, `down`, …) | Move |
 | `examine <thing>` (`x`) | Inspect items, crew, creatures, or equipment |
-| `take <item>` / `drop <item>` | Pick up or set down an item |
+| `take <item>` / `drop <item>` (`put down <item>`) | Pick up or set down an item |
 | `use <item>` | Use medkit, spanner, sample case, ration pack, tea, or power cell |
 | `talk [person]` | Speak with crew members (Dr. Okafor heals you in Sickbay!) |
 | `scan` / `hail` | Scan the area or open a comm channel |
@@ -98,8 +98,11 @@ the beacon core home.
 | `map` (`m`) | Show an ASCII deck plan or planetary surface map |
 | `log` (`journal`) | Track primary + optional objectives and Captain's score |
 | `inventory` (`i`), `crew`, `status` | Gear, roster, health, and progress |
-| `save [slot]` / `load [slot]` | Save and resume offline locally |
+| `save [slot]` / `load [slot]` | Save and resume offline locally (default slot: `quicksave`) |
 | `help` (`?`), `quit` (`q`) | Command list / end session |
+
+Item names match whole words or prefixes of at least three letters. Articles
+are ignored, so `take the med` works for the medkit.
 
 ### Options
 
@@ -107,19 +110,21 @@ the beacon core home.
 --seed N       reproducible session (default 42)
 --demo         headless scripted session, then exit
 --selftest     scripted session + verify the mission completes
---no-colour    disable ANSI colour (NO_COLOR is also honoured)
+--no-colour, --no-color
+               disable ANSI colour
 --version      print version
 ```
 
-Colour is only used on interactive terminals; piped output is always plain
-text. See [ACCESSIBILITY.md](ACCESSIBILITY.md).
+Colour is only used on interactive terminals and is disabled when `NO_COLOR`
+is set or `TERM=dumb`. See [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
 ## Omarchy
 
 This repo is an Omarchy plugin (`manifest.json`, category **Games**, id
 `io.github.sumoward.away-team-mud`). The launcher is `scripts/launch.sh`,
-which runs the game with no install step: in the current terminal, or in a new
-one when started from the **Away Team** bar widget.
+which runs the game with no install step. It uses the current terminal when
+run there. The **Away Team** bar widget (**AT** on vertical bars) needs an
+available terminal emulator for interactive play.
 
 ## Development
 
@@ -152,5 +157,6 @@ omarchy plugin add https://github.com/sumoward/omarchy-away-team-mud.git --enabl
 omarchy plugin remove io.github.sumoward.away-team-mud
 ```
 
-Removing the plugin keeps your saves; delete
-`~/.local/share/away-team-mud/` to remove them too.
+Removing the plugin keeps your saves. To remove them too, delete
+`~/.local/share/away-team-mud/saves/`, or `$XDG_DATA_HOME/away-team-mud/saves/`
+if `XDG_DATA_HOME` is set to an absolute path.

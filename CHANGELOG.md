@@ -18,13 +18,17 @@ and the project aims to follow [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - A damaged or hand-edited save no longer crashes the game or half-loads.
+  Missing fields use new-game defaults instead of keeping current progress.
 - Saving is atomic; invalid slot names are refused instead of being rewritten
-  (`save !!!` used to overwrite the quicksave).
-- Item and crew names match whole words, so `drop c` no longer drops the
-  communicator and `talk chief` in Sickbay no longer reaches the doctor.
+  (`save !!!` used to overwrite the quicksave). Previously valid slot names
+  still work.
+- Items match whole words or prefixes of at least three letters, so `drop c`
+  no longer drops the communicator. Crew names use aliases specific to the
+  room's crew member, so `talk chief` in Sickbay no longer reaches the doctor.
 - `map` connectors stay aligned wherever you are.
 - `calm` after befriending the creature, and Lt. Reyes' ration pack hint.
-- The launcher handles paths containing quotes, and tries `xdg-terminal-exec`.
+- The launcher handles paths containing quotes and checks `xdg-terminal-exec`
+  last when looking for a terminal after the optional `TERMINAL` override.
 
 ## [0.2.0] - 2026-12-22
 

@@ -8,8 +8,8 @@ technology and plain terminals.
 - **Map:** `map` is an ASCII drawing that relies on position. `look` always
   lists the exits in words, so the map is never required.
 - **Colour:** ANSI colour is used only on interactive terminals and is fully
-  disabled by setting `NO_COLOR=1` or passing `--no-colour`. Piped or
-  redirected output is always plain text.
+  disabled by setting `NO_COLOR` or `TERM=dumb`, or by passing
+  `--no-colour` (`--no-color`). Piped or redirected output is always plain text.
 - **Keyboard only:** the whole game is typed commands (`help` lists them);
   no mouse is needed.
 - **Headless / scripted play:** `--demo` prints a complete scripted session
