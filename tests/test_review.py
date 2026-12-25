@@ -112,10 +112,21 @@ class TestSaves(unittest.TestCase):
                 self.assertEqual(game.to_dict(), before)
 
     def test_bad_slot_names_are_refused(self):
-        for slot in ("../x", "!!!", "a b", "x" * 33):
+        for slot in ("../x", "!!!", "a b", ""):
             with self.subTest(slot=slot):
                 self.assertIn("Slot names", Game()._save(slot, save_dir=self.dir))
                 self.assertIn("Slot names", Game()._load(slot, save_dir=self.dir))
+        self.assertEqual(list(self.dir.iterdir()), [])
+
+    def test_slots_accepted_by_earlier_releases_still_load(self):
+        for slot in ("méridian", "slot²", "x" * 40):
+            with self.subTest(slot=slot):
+                self.assertIn("saved", play("south")._save(slot, save_dir=self.dir))
+                self.assertIn("Loaded", Game()._load(slot, save_dir=self.dir))
+
+    def test_oversized_slot_name_reports_failure(self):
+        self.assertIn("Could not save", Game()._save("x" * 300, save_dir=self.dir))
+        self.assertIn("No valid save", Game()._load("x" * 300, save_dir=self.dir))
         self.assertEqual(list(self.dir.iterdir()), [])
 
     def test_failed_save_keeps_previous_file(self):

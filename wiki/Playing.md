@@ -44,7 +44,7 @@ and its sunken vault, and beam back safely with the **beacon core**.
 | `map` / `m` | Show ASCII map of the starship deck or planet surface |
 | `log` / `journal` | Track primary & optional objectives and Captain's score |
 | `inventory` / `i`, `crew`, `status` | Gear, roster, health, score, and mission progress |
-| `save [slot]` / `load [slot]` | Save and resume progress offline in `~/.local/share/away-team-mud/saves/` (slot names: letters, numbers, `-`, `_`; max 32) |
+| `save [slot]` / `load [slot]` | Save and resume progress offline in `~/.local/share/away-team-mud/saves/` (slot names: letters, numbers, `-`, `_`) |
 | `help` / `?`, `quit` / `q` | Command list / end session |
 
 ## Tips for a Legendary Explorer rating

@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import os
 import random
-import re
 import sys
 import tempfile
 from dataclasses import dataclass, field
@@ -36,8 +35,7 @@ NPC_ALIASES = {
     "engineering": {"chief", "engineer", "lindqvist"},
     "transporter": {"ensign", "park"},
 }
-SLOT_NAME = re.compile(r"[A-Za-z0-9_-]{1,32}")
-BAD_SLOT = "Slot names use letters, numbers, '-' or '_' (up to 32 characters)."
+BAD_SLOT = "Slot names use letters, numbers, '-' or '_' only."
 
 HELP = """Commands:
   look (l)              Describe where you are
@@ -931,7 +929,7 @@ class Game:
             setattr(self, key, found)
 
     def _slot_path(self, slot: str, save_dir: Path | None = None) -> Path | None:
-        if not SLOT_NAME.fullmatch(slot):
+        if not slot or not all(c.isalnum() or c in "-_" for c in slot):
             return None
         return (save_dir or default_save_dir()) / f"{slot}.json"
 
