@@ -17,6 +17,9 @@ and the project aims to follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Loading a save restores its seed and random number generator state, so play
+  continues exactly as it would have from the moment of saving. Older saves
+  still load; their random sequence restarts from the saved seed.
 - A damaged or hand-edited save no longer crashes the game or half-loads.
   Missing fields use new-game defaults instead of keeping current progress.
 - Saving is atomic; invalid slot names are refused instead of being rewritten
