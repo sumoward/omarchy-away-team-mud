@@ -180,27 +180,25 @@ class TestLauncher(unittest.TestCase):
                 input="", capture_output=True, text=True, timeout=30, cwd=tmp)
         self.assertIn("(seed 7)", result.stdout, result.stderr)
 
-    def launch_with(self, probe_status):
+    def launch_with(self, *terminals):
         with tempfile.TemporaryDirectory() as tmp:
-            fakes = {
-                "xdg-terminal-exec": f'[ "$1" = --print-id ] && exit {probe_status}\necho used-xdg',
-                "alacritty": "echo used-alacritty",
-            }
-            for name, body in fakes.items():
+            for tool in ("bash", "dirname", "readlink"):
+                (Path(tmp) / tool).symlink_to(shutil.which(tool))
+            for name in terminals:
                 path = Path(tmp) / name
-                path.write_text(f"#!/bin/bash\n{body}\n", encoding="utf-8")
+                path.write_text(f"#!/bin/bash\necho used-{name}\n", encoding="utf-8")
                 path.chmod(0o755)
             env = {k: v for k, v in os.environ.items() if k != "TERMINAL"}
-            env["PATH"] = f"{tmp}{os.pathsep}{env['PATH']}"
+            env["PATH"] = tmp
             return subprocess.run(
                 [str(ROOT / "scripts" / "launch.sh")], env=env,
                 input="", capture_output=True, text=True, timeout=30).stdout.strip()
 
-    def test_xdg_terminal_exec_without_a_terminal_falls_back(self):
-        self.assertEqual(self.launch_with(1), "used-alacritty")
+    def test_installed_terminal_is_preferred_to_xdg_terminal_exec(self):
+        self.assertEqual(self.launch_with("xdg-terminal-exec", "xterm"), "used-xterm")
 
-    def test_xdg_terminal_exec_with_a_terminal_is_used(self):
-        self.assertEqual(self.launch_with(0), "used-xdg")
+    def test_xdg_terminal_exec_is_the_last_resort(self):
+        self.assertEqual(self.launch_with("xdg-terminal-exec"), "used-xdg-terminal-exec")
 
 
 if __name__ == "__main__":
