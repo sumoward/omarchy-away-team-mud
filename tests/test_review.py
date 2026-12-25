@@ -109,6 +109,8 @@ class TestSaves(unittest.TestCase):
             {**good, "rng_state": [2**32] * 625},
             {**good, "rng_state": [1.5] * 625},
             {**good, "rng_state": [625] * 625},
+            {**good, "rng_state": [0] * 625},
+            {**good, "rng_state": [2**31 - 1] + [0] * 623 + [624]},
         ]
         for data in bad:
             with self.subTest(data=data):

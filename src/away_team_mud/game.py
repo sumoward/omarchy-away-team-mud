@@ -911,7 +911,9 @@ class Game:
         if "rng_state" in data:
             state = data["rng_state"]
             if not isinstance(state, list) or not all(
-                    type(n) is int and 0 <= n < 2**32 for n in state):
+                    type(n) is int and 0 <= n < 2**32 for n in state) or (
+                    # MT19937 only ever emits zeros from this state.
+                    state[:1] < [2**31] and not any(state[1:624])):
                 raise ValueError("bad rng_state")
             rng.setstate((rng.VERSION, tuple(state), None))
 
